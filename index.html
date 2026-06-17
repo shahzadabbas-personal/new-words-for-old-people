@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>New Words for Old People</title>
+<style>
+  :root{
+    --bg:#0f0c29; --bg2:#302b63; --bg3:#24243e;
+    --card:#ffffff; --ink:#1b1b2f; --muted:#6b6b8a;
+    --young:#00d4ff; --old:#ff8a3d; --gold:#ffd54a;
+    --good:#2ecc71; --bad:#ff5d6c; --fun:#b06bff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;-webkit-text-size-adjust:100%}
+  button{touch-action:manipulation}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    background:linear-gradient(135deg,var(--bg),var(--bg2),var(--bg3));
+    background-attachment:fixed;color:var(--ink);
+    display:flex;justify-content:center;min-height:100vh;padding:16px;
+  }
+  .app{width:100%;max-width:560px}
+  .screen{display:none;animation:pop .25s ease}
+  .screen.active{display:block}
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.45);margin-bottom:16px}
+  h1{font-size:30px;margin:0;line-height:1.1;text-align:center}
+  h1 .sub{display:block;font-size:15px;color:var(--muted);font-weight:600;margin-top:6px}
+  h2{margin:0 0 14px;font-size:22px}
+  p{line-height:1.5}
+  .pill{display:inline-block;background:#f0f0fb;color:var(--muted);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;margin:2px}
+  button{font-family:inherit;font-weight:800;cursor:pointer;border:none;border-radius:14px;font-size:17px;padding:14px 18px;transition:transform .08s,filter .15s;width:100%}
+  button:active{transform:scale(.97)}
+  .btn-primary{background:linear-gradient(135deg,var(--fun),#7a4bff);color:#fff;box-shadow:0 8px 20px rgba(122,75,255,.4)}
+  .btn-go{background:linear-gradient(135deg,#ff7eb3,#ff758c);color:#fff}
+  .btn-ghost{background:#f0f0fb;color:var(--ink)}
+  .btn-good{background:var(--good);color:#fff}
+  .btn-bad{background:var(--bad);color:#fff}
+  .btn-fun{background:var(--fun);color:#fff}
+  .btn-gold{background:var(--gold);color:#3a2d00}
+  .btn-close{background:linear-gradient(135deg,#7bd389,#4caf50);color:#fff}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  label{font-weight:700;font-size:14px;display:block;margin:14px 0 6px;color:var(--ink)}
+  input[type=text],input[type=number]{width:100%;padding:13px 14px;border:2px solid #e3e3f2;border-radius:13px;font-size:17px;font-family:inherit}
+  input:focus{outline:none;border-color:var(--fun)}
+  .playerline{display:flex;align-items:center;gap:8px;background:#f7f7fc;border-radius:14px;padding:10px;margin-bottom:9px}
+  .playerline input{flex:1;border:none;background:transparent;font-size:16px;font-weight:700;padding:6px}
+  .playerline input:focus{outline:none}
+  .agetoggle{display:flex;border-radius:11px;overflow:hidden;border:2px solid #e3e3f2}
+  .agetoggle span{padding:8px 11px;font-size:13px;font-weight:800;background:#fff;color:var(--muted)}
+  .agetoggle span.sel.young{background:var(--young);color:#003}
+  .agetoggle span.sel.old{background:var(--old);color:#3a1d00}
+  .x{background:#ffe3e6;color:var(--bad);border-radius:10px;width:38px;height:38px;flex:none;font-size:18px;padding:0}
+  .badge{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;color:#fff}
+  .badge.young{background:var(--young);color:#003}
+  .badge.old{background:var(--old);color:#3a1d00}
+  .badge.fake{background:var(--bad)}
+  .opt{background:#f5f5fc;border:2px solid #e3e3f2;text-align:left;margin-bottom:10px;color:var(--ink)}
+  .opt.right{background:#dafbe7;border-color:var(--good)}
+  .opt.wrong{background:#ffe1e4;border-color:var(--bad)}
+  .timer{font-size:62px;font-weight:900;text-align:center;letter-spacing:1px}
+  .timer.warn{color:var(--bad);animation:beat .5s infinite}
+  @keyframes beat{50%{transform:scale(1.12)}}
+  .word{font-size:38px;font-weight:900;text-align:center;margin:6px 0;word-break:break-word}
+  .center{text-align:center}
+  .muted{color:var(--muted);font-size:14px}
+  .big{font-size:20px;font-weight:800}
+  .scorerow{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px solid #eee}
+  .scorerow:last-child{border:none}
+  .scorenum{font-size:24px;font-weight:900;color:var(--fun)}
+  .crown{font-size:22px}
+  .tag{font-size:13px;color:var(--muted);font-weight:700;text-align:center;text-transform:uppercase;letter-spacing:1px}
+  .deckword{background:linear-gradient(135deg,#fff6d6,#ffe9a8);border-radius:13px;padding:8px 12px;font-weight:800;color:#5b4500;margin-top:8px;font-size:15px}
+  .stamp{font-family:Georgia,"Times New Roman",serif;text-transform:uppercase;font-weight:900;letter-spacing:1px;border:5px double;border-radius:10px;padding:16px;margin:16px auto 6px;max-width:92%;line-height:1.25;transform:rotate(-7deg);animation:thunk .35s ease}
+  .stamp.good{color:#1f7a3d;border-color:#1f7a3d;background:#eafff0;text-shadow:1px 1px 0 #c9f0d6}
+  .stamp.bad{color:#a11221;border-color:#a11221;background:#fff0f1;text-shadow:1px 1px 0 #f3c9ce}
+  .stamp .lead{display:block;font-size:28px}
+  .stamp .small{display:block;font-size:13px;letter-spacing:2px;margin-top:5px;font-weight:700}
+  @keyframes thunk{0%{transform:scale(2.4) rotate(-7deg);opacity:0}60%{transform:scale(.88) rotate(-7deg)}100%{transform:scale(1) rotate(-7deg);opacity:1}}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .confetti i{position:absolute;top:-20px;width:11px;height:11px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+  .mini{font-size:13px;padding:9px 10px}
+  .spacer{height:6px}
+  @media (max-width:380px){
+    body{padding:10px}
+    .card{padding:17px;border-radius:18px}
+    h1{font-size:26px}
+    .word{font-size:32px}
+    .timer{font-size:54px}
+    button{font-size:16px;padding:13px 14px}
+  }
+  @media (max-height:560px){ .timer{font-size:44px} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================== TITLE ===================== -->
+  <section id="s-title" class="screen active">
+    <div class="card center">
+      <h1>🧓 New Words<br>for Old People 🧒
+        <span class="sub">The slang game where the kids are the teachers</span>
+      </h1>
+    </div>
+    <div class="card">
+      <p class="center big">2–10 players. Kids feed words to the oldies. Oldies must <em>prove</em> they're old. Guess right, score points, survive. 😂</p>
+      <button class="btn-primary" onclick="go('s-setup')">▶ Start Game</button>
+      <div class="spacer"></div>
+      <button class="btn-ghost mini" onclick="go('s-how')">How to play</button>
+    </div>
+  </section>
+
+  <!-- ===================== HOW ===================== -->
+  <section id="s-how" class="screen">
+    <div class="card">
+      <h2>📖 How to play</h2>
+      <p>1️⃣ Add 2–10 players. Tag each as 🧒 <b>New Person</b> (young) or 🧓 <b>Old Person</b>.</p>
+      <p>2️⃣ Every 🧓 must pass the <b>Oldie Test</b> — a question only an old person could know. Get it wrong and you're <b>DENIED</b> 🕰️ — answer another until you prove you're truly old!</p>
+      <p>3️⃣ Each round: a <b>giver</b> picks a slang word + meaning. The <b>guesser</b> has the timer to guess it.</p>
+      <p>4️⃣ Scoring:<br>
+      🧓 right guess <b>+3</b> · hilariously wrong <b>+1</b> (group votes)<br>
+      🧒 great teaching <b>+2</b></p>
+      <p>5️⃣ 🔁 <b>Bonus Reverse Round:</b> the OLD people give words to the YOUNG!</p>
+      <p>🚫 No word ever repeats. Stuck? Tap the <b>Rescue Deck</b> for a real slang word.</p>
+      <button class="btn-primary" onclick="go('s-title')">Got it</button>
+    </div>
+  </section>
+
+  <!-- ===================== SETUP ===================== -->
+  <section id="s-setup" class="screen">
+    <div class="card">
+      <h2>👥 Who's playing?</h2>
+      <div id="players"></div>
+      <button class="btn-ghost mini" onclick="addPlayer()">+ Add player</button>
+    </div>
+    <div class="card">
+      <div class="row">
+        <div><label>⏱️ Seconds per round</label><input type="number" id="secs" value="60" min="10" max="180"></div>
+        <div><label>🎯 Rounds to play</label><input type="number" id="rounds" value="6" min="2" max="30"></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn-go" onclick="beginVerify()">Lock it in →</button>
+      <div id="setupErr" class="muted center" style="color:var(--bad);margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- ===================== OLDIE VERIFY ===================== -->
+  <section id="s-verify" class="screen">
+    <div class="card center">
+      <div class="tag">🔐 Oldie Verification</div>
+      <h2 id="vName">—</h2>
+      <p class="muted">Prove you're old. No phone allowed! 👀</p>
+      <p class="big" id="vQ">—</p>
+      <div id="vOpts"></div>
+      <div id="vStamp"></div>
+    </div>
+  </section>
+
+  <!-- ===================== ROUND INTRO ===================== -->
+  <section id="s-round" class="screen">
+    <div class="card center">
+      <div class="tag" id="rTag">Round 1</div>
+      <h2 id="rTitle">—</h2>
+      <p class="big"><span id="rGiver">—</span><span class="muted">'s turn to give the word</span></p>
+      <p class="muted" id="rHint">—</p>
+      <label>✍️ Type the word</label>
+      <input type="text" id="wordInput" placeholder="e.g. rizz" autocomplete="off" oninput="onWordType()">
+      <label>📖 What does it really mean? <span class="muted" style="font-weight:600">(shown at scoring)</span></label>
+      <input type="text" id="meaningInput" placeholder="The real meaning…" autocomplete="off">
+      <div id="wordErr" class="muted" style="color:var(--bad);margin-top:6px"></div>
+      <div id="rDeck"></div>
+      <div class="spacer"></div>
+      <button class="btn-primary" onclick="startTimer()">Pass to <span id="rGuesser">—</span> ⏱️</button>
+    </div>
+  </section>
+
+  <!-- ===================== TIMER ===================== -->
+  <section id="s-play" class="screen">
+    <div class="card center">
+      <div class="tag"><span id="pGuesser">—</span>, what does this mean?</div>
+      <div class="word" id="pWord">—</div>
+      <div id="pTimer" class="timer">60</div>
+      <label>✍️ Type your best guess at the meaning</label>
+      <input type="text" id="defInput" placeholder="I think it means…" autocomplete="off">
+      <div class="spacer"></div>
+      <button class="btn-bad mini" onclick="stopTimer()">Done / Time!</button>
+    </div>
+  </section>
+
+  <!-- ===================== SCORE THE ROUND ===================== -->
+  <section id="s-score" class="screen">
+    <div class="card center">
+      <div class="tag">⏰ Time! How'd <span id="scGuesser">—</span> do?</div>
+      <h2 id="scWord" style="color:var(--fun)">—</h2>
+      <p class="muted">Their guess:</p>
+      <p class="big" id="scGuess">—</p>
+      <div id="scReal"></div>
+      <p class="muted">Group decides!</p>
+    </div>
+    <div class="card">
+      <button class="btn-good" onclick="award('right')">✅ Got it right — Guesser +3</button>
+      <div class="spacer"></div>
+      <button class="btn-close" onclick="award('close')">🤏 Close enough! — Guesser +2</button>
+      <div class="spacer"></div>
+      <button class="btn-fun" onclick="award('funny')">😂 Hilariously wrong — Guesser +1</button>
+      <div class="spacer"></div>
+      <button class="btn-bad" onclick="award('miss')">❌ Total miss — 0</button>
+      <div class="spacer"></div>
+      <button class="btn-gold mini" onclick="award('teach')">⭐ Also: great teaching — Giver +2</button>
+      <div id="teachNote" class="muted center" style="margin-top:6px"></div>
+    </div>
+  </section>
+
+  <!-- ===================== SCOREBOARD ===================== -->
+  <section id="s-board" class="screen">
+    <div class="card">
+      <h2 class="center">🏆 Scoreboard</h2>
+      <div id="board"></div>
+    </div>
+    <div class="card center">
+      <button class="btn-primary" id="nextBtn" onclick="nextRound()">Next round →</button>
+    </div>
+  </section>
+
+  <!-- ===================== WINNER ===================== -->
+  <section id="s-end" class="screen">
+    <div class="card center">
+      <div class="tag">Game over!</div>
+      <h1 id="winName">—</h1>
+      <p class="big" id="winLine">—</p>
+      <div id="finalBoard"></div>
+      <div class="spacer"></div>
+      <button class="btn-primary" onclick="location.reload()">🔁 Play again</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ---------- data ---------- */
+const RESCUE = [
+  ["rizz","charm / ability to attract someone"],
+  ["sigma","a cool, independent lone-wolf person"],
+  ["delulu","being delusional in a hopeful, silly way"],
+  ["no cap","no lie / for real, I'm serious"],
+  ["cap","a lie"],
+  ["bet","okay / agreed / sounds good"],
+  ["bussin","really, really good (usually food)"],
+  ["mid","mediocre, not that great"],
+  ["slay","to do something amazingly well"],
+  ["ate","did something perfectly (and left no crumbs)"],
+  ["glaze","to over-compliment or hype someone too much"],
+  ["yap","to talk way too much"],
+  ["gyatt","an expression of shock or surprise"],
+  ["ohio","something weird, cursed, or messed up"],
+  ["skibidi","nonsense word — can mean cool, bad, or random"],
+  ["fanum tax","stealing a bite of your friend's food"],
+  ["mewing","pushing your tongue to your mouth's roof for a sharp jawline"],
+  ["npc","someone acting robotic or without original thought"],
+  ["ick","a sudden turn-off about someone"],
+  ["sus","suspicious"],
+  ["based","confidently being yourself, agreeing strongly"],
+  ["cooked","totally done for / in big trouble"],
+  ["lock in","to focus hard and get serious"],
+  ["goat","greatest of all time"],
+  ["lowkey","kind of / secretly / a little bit"],
+  ["highkey","openly / very much / obviously"],
+  ["touch grass","go outside, stop being online"],
+  ["it's giving","it has the vibe of…"],
+  ["main character","acting like the star of the moment"],
+  ["ratio","getting more replies than likes (a roast)"],
+  ["sheesh","an expression of being impressed"],
+  ["drip","stylish clothes / great fashion"],
+  ["salty","bitter or upset about something"],
+  ["flex","to show off"],
+  ["vibe check","seeing if the mood or energy is good"]
+];
+
+const OLDIE_Q = [
+  ["What sound did dial-up internet make when connecting?",
+    ["Screeching beeps and static buzzing","Total silence","A gentle ringtone","A drum beat"],0],
+  ["What did 'Be Kind, Rewind' tell you to do?",
+    ["Rewind the VHS tape before returning it","Recharge your phone","Restart the WiFi","Reset your password"],0],
+  ["What was a Walkman used for?",
+    ["Playing cassette tapes on the go","Taking selfies","Texting friends","Playing video games"],0],
+  ["How did you save your work on an old computer?",
+    ["A floppy disk","The cloud","A USB-C cable","A QR code"],0],
+  ["What was Blockbuster?",
+    ["A store to rent movies","A streaming app","A type of phone","A candy bar"],0],
+  ["Before mobiles, how did you find a number for a business?",
+    ["A phone book / Yellow Pages","Google it","Ask Siri","Scan a QR code"],0],
+  ["What did you do when a TV had no remote?",
+    ["Get up and turn the dial by hand","Shout at it","Use an app","Clap twice"],0],
+  ["What was a 'mixtape'?",
+    ["Songs you recorded onto a cassette","A playlist on Spotify","A TikTok dance","A group chat"],0],
+  ["If a song was on the radio and you loved it, you had to…",
+    ["Wait and hope it plays again","Tap 'add to playlist'","Screenshot it","Ask Alexa"],0],
+  ["What was a pager (beeper) for?",
+    ["Someone sent a number to call them back","Playing music","Taking photos","Watching videos"],0],
+  ["What happened if you used the home phone while someone was online?",
+    ["It cut off the internet","Nothing","The phone charged faster","The WiFi got stronger"],0],
+  ["What was an encyclopedia set?",
+    ["Big books of facts before the internet","A video game","A TV channel","A type of phone"],0]
+];
+
+/* ---------- state ---------- */
+let players=[]; // {name,old,fake,score}
+let secs=60, totalRounds=6, round=0;
+let usedWords=new Set(), deckPool=[], usedDeck=new Set();
+let giverIdx=0, guesserIdx=0, currentWord="", currentDef="", guessDef="", isBonus=false, teachGiven=false;
+let timerId=null, vQueue=[], usedQ=new Set();
+
+/* ---------- nav ---------- */
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ---------- setup ---------- */
+function addPlayer(name="",old=false){
+  if(players.length>=10) return;
+  players.push({name,old,fake:false,score:0});
+  renderPlayers();
+}
+function renderPlayers(){
+  const box=document.getElementById('players'); box.innerHTML='';
+  players.forEach((p,i)=>{
+    const row=document.createElement('div'); row.className='playerline';
+    row.innerHTML=`
+      <input type="text" placeholder="Player ${i+1} name" value="${p.name.replace(/"/g,'&quot;')}" oninput="players[${i}].name=this.value">
+      <div class="agetoggle">
+        <span class="young ${!p.old?'sel':''}" onclick="setAge(${i},false)">🧒 New</span>
+        <span class="old ${p.old?'sel':''}" onclick="setAge(${i},true)">🧓 Old</span>
+      </div>
+      <button class="x" onclick="delPlayer(${i})">✕</button>`;
+    box.appendChild(row);
+  });
+}
+function setAge(i,old){players[i].old=old;renderPlayers();}
+function delPlayer(i){players.splice(i,1);renderPlayers();}
+
+/* ---------- verification ---------- */
+function beginVerify(){
+  players.forEach(p=>p.name=p.name.trim());
+  const named=players.filter(p=>p.name);
+  if(named.length<2){document.getElementById('setupErr').textContent="Need at least 2 named players!";return;}
+  players=named;
+  secs=Math.max(10,+document.getElementById('secs').value||60);
+  totalRounds=Math.max(2,+document.getElementById('rounds').value||6);
+  // queue old players who need verifying
+  vQueue=players.map((p,i)=>i).filter(i=>players[i].old);
+  if(vQueue.length===0){ startGame(); return; }
+  nextVerify();
+}
+function nextVerify(){
+  if(vQueue.length===0){ startGame(); return; }
+  askOldie(vQueue.shift());
+}
+function askOldie(pi){
+  const p=players[pi];
+  // pick an unused question (falls back to a used one only if all are exhausted)
+  let qi; do{ qi=Math.floor(Math.random()*OLDIE_Q.length); }while(usedQ.has(qi)&&usedQ.size<OLDIE_Q.length);
+  usedQ.add(qi);
+  const [q,opts,correct]=OLDIE_Q[qi];
+  document.getElementById('vName').textContent="🧓 "+p.name;
+  document.getElementById('vQ').textContent=q;
+  document.getElementById('vStamp').innerHTML='';
+  const box=document.getElementById('vOpts'); box.innerHTML='';
+  // shuffle option order but track correct
+  const order=opts.map((t,k)=>({t,k})).sort(()=>Math.random()-.5);
+  order.forEach(o=>{
+    const b=document.createElement('button'); b.className='opt'; b.textContent=o.t;
+    b.onclick=()=>judgeOldie(b,o.k===correct,pi,box);
+    box.appendChild(b);
+  });
+  go('s-verify');
+}
+function judgeOldie(btn,isRight,pi,box){
+  [...box.children].forEach(b=>b.onclick=null);
+  const stamp=document.getElementById('vStamp');
+  if(isRight){
+    btn.classList.add('right');
+    players[pi].fake=false;
+    stamp.innerHTML=`<div class="stamp good"><span class="lead">✓ Huzzah!</span>Certified Genuine Antique<span class="small">~ welcome, elder ~</span></div>`;
+    setTimeout(nextVerify,1600);
+  }else{
+    btn.classList.add('wrong');
+    stamp.innerHTML=`<div class="stamp bad"><span class="lead">✗ Denied!</span>Nice try, whippersnapper<span class="small">~ thou shall not pass ~</span></div>`;
+    const tryBtn=document.createElement('button');
+    tryBtn.className='btn-bad'; tryBtn.style.marginTop='12px';
+    tryBtn.textContent='🕰️ Answer a different question';
+    tryBtn.onclick=()=>askOldie(pi);
+    stamp.appendChild(tryBtn);
+  }
+}
+
+/* ---------- game flow ---------- */
+function startGame(){
+  deckPool=RESCUE.map((w,i)=>i);
+  round=0;
+  nextRound();
+}
+function pickRoles(){
+  const youngs=players.map((p,i)=>i).filter(i=>!players[i].old);
+  const olds=players.map((p,i)=>i).filter(i=>players[i].old);
+  // bonus reverse round = old give to young; normal = young give to old
+  let giverPool, guesserPool;
+  if(isBonus){ giverPool=olds.length?olds:players.map((p,i)=>i); guesserPool=youngs.length?youngs:players.map((p,i)=>i);}
+  else{ giverPool=youngs.length?youngs:players.map((p,i)=>i); guesserPool=olds.length?olds:players.map((p,i)=>i);}
+  giverIdx=giverPool[round%giverPool.length];
+  // guesser must differ from giver
+  let gp=guesserPool.filter(i=>i!==giverIdx); if(!gp.length) gp=players.map((p,i)=>i).filter(i=>i!==giverIdx);
+  guesserIdx=gp[round%gp.length];
+}
+function nextRound(){
+  round++;
+  if(round>totalRounds){ endGame(); return; }
+  // last round is the bonus reverse round
+  isBonus = (round===totalRounds);
+  teachGiven=false;
+  pickRoles();
+  const giver=players[giverIdx], guesser=players[guesserIdx];
+  document.getElementById('rTag').textContent = isBonus ? "🔁 BONUS REVERSE ROUND" : `Round ${round} of ${totalRounds}`;
+  document.getElementById('rTitle').textContent = isBonus ? "Oldies strike back! 🧓➡️🧒" : "Teach the oldie 🧒➡️🧓";
+  document.getElementById('rGiver').textContent = badgeName(giverIdx);
+  document.getElementById('rGuesser').textContent = badgeName(guesserIdx);
+  document.getElementById('rHint').textContent = `${giver.name}: type a word ${guesser.name} probably won't know — then pass the device over. No peeking, ${guesser.name}! 👀`;
+  document.getElementById('wordInput').value="";
+  document.getElementById('meaningInput').value="";
+  document.getElementById('wordErr').textContent="";
+  currentWord=""; currentDef=""; guessDef="";
+  showRescue();
+  go('s-round');
+  setTimeout(()=>{ const w=document.getElementById('wordInput'); w.scrollIntoView({block:'center'}); w.focus(); },60);
+}
+function badgeName(i){
+  const p=players[i];
+  let b = p.old ? (p.fake?'🚨':'🧓') : '🧒';
+  return `${b} ${p.name}`;
+}
+function onWordType(){
+  currentWord=document.getElementById('wordInput').value;
+  document.getElementById('wordErr').textContent="";
+}
+function showRescue(){
+  const box=document.getElementById('rDeck'); box.innerHTML='';
+  // never offer a word already drawn OR already played this game
+  const avail=deckPool.filter(i=>!usedDeck.has(i) && !usedWords.has(RESCUE[i][0].toLowerCase()));
+  const btn=document.createElement('button'); btn.className='btn-gold mini';
+  if(!avail.length){ btn.textContent="Deck empty — type your own word!"; btn.disabled=true; box.appendChild(btn); return; }
+  btn.textContent="🎲 Stuck? Draw from the Rescue Deck";
+  btn.onclick=()=>{
+    const pick=avail[Math.floor(Math.random()*avail.length)];
+    usedDeck.add(pick);
+    const [w,def]=RESCUE[pick];
+    document.getElementById('wordInput').value=w;
+    document.getElementById('meaningInput').value=def;
+    currentWord=w; currentDef=def;
+    document.getElementById('wordErr').textContent="";
+    box.querySelectorAll('.deckmsg').forEach(e=>e.remove());
+    const m=document.createElement('p'); m.className='muted center deckmsg'; m.style.marginTop='8px';
+    m.textContent='🃏 Word loaded! Pass the device — the meaning is revealed at scoring.';
+    box.appendChild(m);
+  };
+  box.appendChild(btn);
+}
+
+/* ---------- timer ---------- */
+function startTimer(){
+  const raw=document.getElementById('wordInput').value.trim();
+  const meaning=document.getElementById('meaningInput').value.trim();
+  const err=document.getElementById('wordErr');
+  if(!raw){ err.textContent="✍️ Type a word first (or draw from the deck)!"; return; }
+  if(!meaning){ err.textContent="📖 Type what the word means too — we reveal it at scoring!"; return; }
+  if(usedWords.has(raw.toLowerCase())){ err.textContent="🚫 That word was already used this game — pick a new one!"; return; }
+  usedWords.add(raw.toLowerCase());
+  currentWord=raw; currentDef=meaning;
+  document.getElementById('pGuesser').textContent=badgeName(guesserIdx);
+  document.getElementById('pWord').textContent=currentWord;
+  document.getElementById('defInput').value="";
+  let t=secs; const el=document.getElementById('pTimer');
+  el.textContent=t; el.classList.remove('warn');
+  go('s-play');
+  document.getElementById('defInput').focus();
+  clearInterval(timerId);
+  timerId=setInterval(()=>{
+    t--; el.textContent=t;
+    if(t<=10) el.classList.add('warn');
+    if(t<=0){ clearInterval(timerId); stopTimer(); }
+  },1000);
+}
+function stopTimer(){
+  clearInterval(timerId);
+  guessDef=document.getElementById('defInput').value.trim();
+  document.getElementById('scGuesser').textContent=players[guesserIdx].name;
+  document.getElementById('scWord').textContent=`“${currentWord}”`;
+  document.getElementById('scGuess').textContent = guessDef ? `“${guessDef}”` : "🦗 (no answer typed in time!)";
+  document.getElementById('scReal').innerHTML = currentDef
+    ? `<p class="muted">Real meaning:</p><p class="big" style="color:var(--good)">${currentDef}</p>` : "";
+  document.getElementById('teachNote').textContent="";
+  teachGiven=false;
+  go('s-score');
+}
+
+/* ---------- scoring ---------- */
+function award(kind){
+  if(kind==='right') players[guesserIdx].score+=3;
+  else if(kind==='close') players[guesserIdx].score+=2;
+  else if(kind==='funny') players[guesserIdx].score+=1;
+  else if(kind==='teach'){
+    if(teachGiven) return;
+    players[giverIdx].score+=2; teachGiven=true;
+    document.getElementById('teachNote').innerHTML=`⭐ +2 to ${players[giverIdx].name}! <span class="muted">Now pick the guess result above.</span>`;
+    return; // let them also score the guess
+  }
+  showBoard();
+}
+function showBoard(){
+  const sorted=[...players].sort((a,b)=>b.score-a.score);
+  const box=document.getElementById('board'); box.innerHTML='';
+  sorted.forEach((p,i)=>{
+    const row=document.createElement('div'); row.className='scorerow';
+    const crown = i===0 && p.score>0 ? '<span class="crown">👑</span> ' : '';
+    const tag = p.old?(p.fake?'<span class="badge fake">FAKE OLDIE</span>':'<span class="badge old">OLD</span>'):'<span class="badge young">NEW</span>';
+    row.innerHTML=`<div>${crown}<b>${p.name}</b> ${tag}</div><div class="scorenum">${p.score}</div>`;
+    box.appendChild(row);
+  });
+  document.getElementById('nextBtn').textContent = round>=totalRounds ? "See the winner 🏆" : "Next round →";
+  go('s-board');
+}
+
+/* ---------- end ---------- */
+function endGame(){ showFinal(); }
+function showFinal(){
+  const sorted=[...players].sort((a,b)=>b.score-a.score);
+  const top=sorted[0], tie=sorted.filter(p=>p.score===top.score);
+  document.getElementById('winName').textContent = tie.length>1 ? "It's a tie! 🤝" : "👑 "+top.name+" wins!";
+  document.getElementById('winLine').textContent = tie.length>1
+    ? tie.map(p=>p.name).join(" & ")+" — "+top.score+" points each!"
+    : top.score+" points. "+(top.old?"An OLD person on top — respect! 🧓":"Youth prevails! 🧒");
+  const box=document.getElementById('finalBoard'); box.innerHTML='';
+  sorted.forEach((p,i)=>{
+    const row=document.createElement('div'); row.className='scorerow';
+    const medal=['🥇','🥈','🥉'][i]||'';
+    const tag = p.old?(p.fake?'<span class="badge fake">FAKE</span>':'<span class="badge old">OLD</span>'):'<span class="badge young">NEW</span>';
+    row.innerHTML=`<div>${medal} <b>${p.name}</b> ${tag}</div><div class="scorenum">${p.score}</div>`;
+    box.appendChild(row);
+  });
+  go('s-end');
+  confetti();
+}
+function confetti(){
+  const c=document.createElement('div'); c.className='confetti';
+  const colors=['#ffd54a','#ff8a3d','#00d4ff','#b06bff','#2ecc71','#ff5d6c'];
+  for(let i=0;i<70;i++){
+    const p=document.createElement('i');
+    p.style.left=Math.random()*100+'%';
+    p.style.background=colors[i%colors.length];
+    p.style.animationDuration=(2+Math.random()*2.5)+'s';
+    p.style.animationDelay=(Math.random()*.8)+'s';
+    c.appendChild(p);
+  }
+  document.body.appendChild(c);
+  setTimeout(()=>c.remove(),6000);
+}
+
+/* ---------- boot ---------- */
+addPlayer("Ebrahim",false);
+addPlayer("Jooooooooooon",false);
+addPlayer("Qus-Qus",false);
+addPlayer("Fauji",true);
+</script>
+</body>
+</html>
